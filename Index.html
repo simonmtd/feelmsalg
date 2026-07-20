@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#000000;
+    --panel:#0A0A0A;
+    --line:#1B1B1B;
+    --line-2:#2A2A2A;
+    --white:#F2F1ED;
+    --grey:#7A7A7A;
+    --dim:#3E3E3E;
+    --signal:#D8342B;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--black)}
+  body{
+    color:var(--white);
+    font-family:'Archivo',system-ui,sans-serif;
+    font-size:15px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:80px;
+  }
+  .wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+
+  .top{border-bottom:1px solid var(--line);padding:30px 0 24px}
+  .top-in{max-width:1140px;margin:0 auto;padding:0 22px;
+    display:flex;flex-wrap:wrap;gap:26px;align-items:flex-end;justify-content:space-between}
+  .logo{font-weight:800;font-size:clamp(28px,4.6vw,42px);letter-spacing:-.03em;
+    text-transform:uppercase;line-height:.92}
+  .logo i{font-style:normal;color:var(--signal)}
+  .date{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--grey);margin-top:10px}
+
+  .kpis{display:flex;gap:34px}
+  .kpi-n{font-weight:800;font-size:34px;letter-spacing:-.03em;line-height:1;color:var(--dim)}
+  .kpi-n.on{color:var(--white)}
+  .kpi-n.alert{color:var(--signal)}
+  .kpi-l{font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--grey);margin-top:7px}
+
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:20px 0 6px}
+  .chip{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.13em;
+    text-transform:uppercase;background:transparent;border:1px solid var(--line-2);
+    color:var(--grey);padding:8px 13px;border-radius:2px;cursor:pointer;
+    transition:color .15s,border-color .15s,background .15s}
+  .chip:hover{color:var(--white);border-color:var(--grey)}
+  .chip[aria-pressed="true"]{background:var(--white);border-color:var(--white);color:var(--black)}
+  .chip:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  .sp{flex:1}
+  .search{background:transparent;border:1px solid var(--line-2);border-radius:2px;
+    color:var(--white);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;
+    padding:8px 12px;width:190px;transition:border-color .15s}
+  .search::placeholder{color:var(--dim);text-transform:uppercase;letter-spacing:.13em}
+  .search:focus{outline:none;border-color:var(--grey)}
+
+  .finn{margin-top:22px;border:1px solid var(--line-2);border-radius:2px;
+    padding:16px 16px 15px;background:var(--panel)}
+  .finn-t{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--grey);margin-bottom:11px}
+  .finn-row{display:flex;flex-wrap:wrap;gap:8px}
+  .finn-in{flex:1;min-width:220px;background:transparent;border:1px solid var(--line-2);
+    border-radius:2px;color:var(--white);font-family:'DM Mono',monospace;font-size:11.5px;
+    padding:10px 12px}
+  .finn-in::placeholder{color:var(--dim)}
+  .finn-in:focus{outline:none;border-color:var(--grey)}
+  .finn-msg{font-family:'DM Mono',monospace;font-size:11px;color:var(--grey);
+    margin-top:11px;display:none;line-height:1.6}
+  .finn-msg.vis{display:block}
+  .finn-msg.ok{color:#7FBF8A}
+  .finn-msg.feil{color:var(--signal)}
+
+  .panel{display:none}
+  .panel.vis{display:block}
+  .finn-sel{background:var(--black);border:1px solid var(--line-2);border-radius:2px;
+    color:var(--white);font-family:'DM Mono',monospace;font-size:11.5px;padding:10px 12px}
+  .finn-sel:focus{outline:none;border-color:var(--grey)}
+
+  .grp{margin-top:34px}
+  .grp-h{display:flex;align-items:center;gap:14px;padding-bottom:11px;
+    border-bottom:1px solid var(--line-2)}
+  .grp-t{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--grey)}
+  .grp-h.hot .grp-t{color:var(--signal)}
+  .grp-c{font-family:'DM Mono',monospace;font-size:10.5px;color:var(--dim)}
+
+  .roll{list-style:none;margin:0;padding:0}
+  .row{border-bottom:1px solid var(--line)}
+  .rb{width:100%;display:grid;gap:18px;align-items:center;
+    grid-template-columns:16px minmax(0,1.35fr) minmax(0,1.9fr) 92px 108px;
+    background:none;border:0;text-align:left;font:inherit;color:inherit;
+    padding:17px 6px;cursor:pointer;transition:background .15s}
+  .rb:hover{background:var(--panel)}
+  .rb:focus-visible{outline:1px solid var(--grey);outline-offset:-1px}
+
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);display:block}
+  .row[data-s="due"] .dot{background:var(--signal)}
+  .row[data-s="open"] .dot{background:var(--grey)}
+
+  .co{font-weight:600;font-size:15.5px;letter-spacing:-.01em;display:block;color:var(--dim)}
+  .row[data-s="due"] .co{color:var(--white)}
+  .row[data-s="open"] .co{color:#C9C7C2}
+  .who{font-size:12.5px;color:var(--grey);margin-top:2px;display:block}
+  .subj{font-size:13.5px;color:var(--grey);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row[data-s="due"] .subj{color:#A8A6A2}
+
+  .tag{font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--grey);border:1px solid var(--line-2);
+    border-radius:2px;padding:3px 7px;display:inline-block}
+  .when{font-family:'DM Mono',monospace;font-size:11.5px;text-align:right;color:var(--grey)}
+  .when b{display:block;font-weight:500;color:#C9C7C2}
+  .row[data-s="due"] .when b{color:var(--signal)}
+  .when small{display:block;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;
+    color:var(--dim);margin-top:4px}
+
+  .det{display:none;padding:2px 6px 26px 34px}
+  .row[data-open="true"] .det{display:block}
+  .det p{margin:0 0 15px;max-width:64ch;font-size:13.5px;color:var(--grey)}
+  .det p b{color:#C9C7C2;font-weight:600}
+  .acts{display:flex;flex-wrap:wrap;gap:8px}
+  .act{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.13em;
+    text-transform:uppercase;padding:10px 14px;border-radius:2px;
+    border:1px solid var(--white);background:var(--white);color:var(--black);
+    cursor:pointer;text-decoration:none;display:inline-block;transition:opacity .15s}
+  .act.g{background:transparent;color:var(--grey);border-color:var(--line-2)}
+  .act.g:hover{color:var(--white);border-color:var(--grey)}
+  .act:hover{opacity:.88}
+  .act:disabled{opacity:.35;cursor:default}
+  .act:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+
+  .kontroll{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:13px}
+  .mini{background:var(--black);border:1px solid var(--line-2);border-radius:2px;
+    color:var(--white);font-family:'DM Mono',monospace;font-size:10.5px;padding:8px 10px}
+  .mini:focus{outline:none;border-color:var(--grey)}
+  .mini-l{font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--dim)}
+
+  .empty{padding:44px 6px;font-family:'DM Mono',monospace;font-size:12px;
+    color:var(--dim);letter-spacing:.06em}
+  .foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);
+    font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--dim)}
+
+  @media (max-width:780px){
+    .rb{grid-template-columns:16px 1fr;gap:10px;padding:16px 4px}
+    .rb > :nth-child(3){grid-column:2}
+    .rb > :nth-child(4){grid-column:2}
+    .rb > :nth-child(5){grid-column:2;text-align:left}
+    .subj{white-space:normal}
+    .det{padding-left:26px}
+    .kpis{gap:24px}
+    .search{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div>
+      <div class="logo">Oppfølging<i>.</i></div>
+      <div class="date" id="date">—</div>
+    </div>
+    <div class="kpis">
+      <div><div class="kpi-n alert" id="k-due">–</div><div class="kpi-l">Forfalt</div></div>
+      <div><div class="kpi-n on" id="k-open">–</div><div class="kpi-l">Åpne</div></div>
+      <div><div class="kpi-n" id="k-all">–</div><div class="kpi-l">Totalt</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="bar" aria-label="Filtrer">
+    <button class="chip" data-f="all" aria-pressed="true">Alle</button>
+    <button class="chip" data-f="due" aria-pressed="false">Forfalt</button>
+    <button class="chip" data-f="finn" aria-pressed="false">Finn.no</button>
+    <button class="chip" data-f="epost" aria-pressed="false">E-post</button>
+    <button class="chip" data-f="linkedin" aria-pressed="false">LinkedIn</button>
+    <span class="sp"></span>
+    <select class="finn-sel" id="sort" aria-label="Sorter">
+      <option value="oppf">Oppfølging først</option>
+      <option value="nyest">Sendt nyest</option>
+      <option value="eldst">Sendt eldst</option>
+      <option value="navn">Selskap A–Å</option>
+    </select>
+    <button class="chip" id="synk" type="button">Synk Gmail</button>
+    <input class="search" id="q" type="search" placeholder="Søk" aria-label="Søk i kunder">
+  </nav>
+
+  <section class="finn panel" id="p-finn">
+    <div class="finn-t">Nytt lead fra Finn.no</div>
+    <div class="finn-row">
+      <input class="finn-in" id="finn-url" type="url"
+             placeholder="Lim inn lenken til stillingsannonsen">
+      <button class="act" id="finn-go">Lag utkast</button>
+    </div>
+    <div class="finn-msg" id="finn-msg"></div>
+  </section>
+
+  <section class="finn panel" id="p-epost">
+    <div class="finn-t">Ny kunde fra nettside</div>
+    <div class="finn-row">
+      <input class="finn-in" id="ep-mail" type="email" placeholder="E-post til kontaktperson">
+      <input class="finn-in" id="ep-url" type="url" placeholder="Kundens nettside">
+      <select class="finn-sel" id="ep-tone" aria-label="Skrivemåte">
+        <option value="informativt">Informativt</option>
+        <option value="lekent">Lekent</option>
+        <option value="ordentlig">Ordentlig</option>
+        <option value="kort">Kort og direkte</option>
+      </select>
+      <button class="act" id="ep-go">Lag utkast</button>
+    </div>
+    <div class="finn-msg" id="ep-msg"></div>
+  </section>
+
+  <div id="out">
+    <div class="empty">Henter fra arket…</div>
+  </div>
+
+  <div class="foot">FEELM<span style="color:#D8342B">.</span> &nbsp;Gmail + kundeoppfølging</div>
+</div>
+
+<script>
+var LEADS = [], filter = 'all', q = '', sortering = 'oppf';
+
+var STATUSER = ['Ikke sendt','Sendt','Purret 1x','Purret 2x',
+                'Svart','Møte booket','Vunnet','Tapt'];
+
+var DG = ['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
+var MN = ['januar','februar','mars','april','mai','juni','juli',
+          'august','september','oktober','november','desember'];
+(function(){
+  var d = new Date();
+  document.getElementById('date').textContent =
+    DG[d.getDay()] + ' ' + d.getDate() + '. ' + MN[d.getMonth()] + ' ' + d.getFullYear();
+})();
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function kilde(k){ return k==='finn'?'Finn.no':k==='linkedin'?'LinkedIn':'E-post'; }
+function tilstand(l){ return l.lukket ? 'closed' : l.forfalt ? 'due' : 'open'; }
+
+function filtrert(){
+  return LEADS.filter(function(l){
+    if (filter === 'due' && !l.forfalt) return false;
+    if (filter !== 'all' && filter !== 'due' && l.kilde !== filter) return false;
+    if (q){
+      var h = (l.selskap+' '+l.kontakt+' '+l.emne+' '+l.notat+' '+l.rolle).toLowerCase();
+      if (h.indexOf(q) === -1) return false;
+    }
+    return true;
+  }).sort(function(a,b){
+    if (sortering === 'navn')  return String(a.selskap).localeCompare(String(b.selskap),'no');
+    if (sortering === 'nyest') return (b.sendtMs||0) - (a.sendtMs||0);
+    if (sortering === 'eldst') return (a.sendtMs||9e15) - (b.sendtMs||9e15);
+    return (a.sortDato||9e15) - (b.sortDato||9e15);
+  });
+}
+
+function grupper(rows){
+  var uke = Date.now() + 7*86400000;
+  var g = {due:[], soon:[], later:[], closed:[]};
+  rows.forEach(function(l){
+    if (l.lukket) g.closed.push(l);
+    else if (l.forfalt) g.due.push(l);
+    else if (l.sortDato && l.sortDato <= uke) g.soon.push(l);
+    else g.later.push(l);
+  });
+  return g;
+}
+
+function radHtml(l){
+  var s = tilstand(l);
+  var gm = 'https://mail.google.com/mail/u/0/#search/' + encodeURIComponent(l.epost);
+  return '<li class="row" data-s="'+s+'" data-open="false" data-ark="'+esc(l.ark)+
+           '" data-rad="'+l.rad+'">'+
+    '<button class="rb" aria-expanded="false">'+
+      '<span class="dot" aria-hidden="true"></span>'+
+      '<span><span class="co">'+esc(l.selskap)+'</span>'+
+        '<span class="who">'+esc(l.kontakt)+(l.rolle?' · '+esc(l.rolle):'')+'</span></span>'+
+      '<span class="subj">'+esc(l.emne)+'</span>'+
+      '<span><span class="tag">'+kilde(l.kilde)+'</span></span>'+
+      '<span class="when"><b>'+
+        (l.lukket ? esc(l.status) : l.forfalt ? 'Purr nå' : esc(l.oppfolging))+
+      '</b><small>'+(l.sendt?'Sendt '+esc(l.sendt):'')+
+        (l.dagerSiden!==''?' · '+l.dagerSiden+'d':'')+'</small></span>'+
+    '</button>'+
+    '<div class="det">'+
+      (l.notat?'<p><b>Sist:</b> '+esc(l.notat)+'</p>':'')+
+      '<p>'+esc(l.epost)+'</p>'+
+      '<div class="kontroll">'+
+        '<span class="mini-l">Status</span>'+
+        '<select class="mini" data-h="status">'+
+          STATUSER.map(function(st){
+            return '<option'+(st===l.status?' selected':'')+'>'+st+'</option>';
+          }).join('')+
+        '</select>'+
+        '<span class="mini-l">Påminn meg</span>'+
+        '<input class="mini" type="date" data-h="dato" value="'+esc(l.oppfISO)+'">'+
+      '</div>'+
+      '<div class="acts">'+
+        '<a class="act" href="'+gm+'" target="_blank" rel="noopener">Åpne i Gmail</a>'+
+        (l.lenke?'<a class="act g" href="'+esc(l.lenke)+'" target="_blank" rel="noopener">Se annonsen</a>':'')+
+        '<button class="act g" data-h="purret">Purret nå</button>'+
+        '<button class="act g" data-h="utsett">Utsett 3 dager</button>'+
+        '<button class="act g" data-h="besvart">Marker besvart</button>'+
+      '</div>'+
+    '</div>'+
+  '</li>';
+}
+
+function seksjon(tittel, rows, hot){
+  if (!rows.length) return '';
+  return '<section class="grp">'+
+    '<div class="grp-h'+(hot?' hot':'')+'"><span class="grp-t">'+tittel+'</span>'+
+    '<span class="grp-c">'+rows.length+'</span></div>'+
+    '<ul class="roll">'+rows.map(radHtml).join('')+'</ul></section>';
+}
+
+function tell(){
+  var due = LEADS.filter(function(l){return l.forfalt;}).length;
+  var el = document.getElementById('k-due');
+  el.textContent = due;
+  el.className = 'kpi-n ' + (due ? 'alert' : '');
+  document.getElementById('k-open').textContent =
+    LEADS.filter(function(l){return !l.lukket;}).length;
+  document.getElementById('k-all').textContent = LEADS.length;
+}
+
+function render(){
+  var out = document.getElementById('out');
+  var rows = filtrert();
+
+  if (!rows.length){
+    out.innerHTML = '<div class="empty">'+
+      (q ? 'Ingen treff på «'+esc(q)+'».'
+         : filter==='due' ? 'Ingenting forfalt. Alt er under kontroll.'
+         : 'Ingen rader her ennå.')+'</div>';
+    return;
+  }
+
+  var g = grupper(rows);
+  out.innerHTML =
+    seksjon('Purr nå', g.due, true) +
+    seksjon('Denne uken', g.soon) +
+    seksjon('Senere', g.later) +
+    seksjon('Lukket', g.closed);
+
+  out.querySelectorAll('.rb').forEach(function(b){
+    b.addEventListener('click', function(){
+      var r = b.closest('.row');
+      var o = r.dataset.open === 'true';
+      r.dataset.open = o ? 'false' : 'true';
+      b.setAttribute('aria-expanded', String(!o));
+    });
+  });
+  out.querySelectorAll('.act[data-h]').forEach(function(b){
+    b.addEventListener('click', function(){ handling(b); });
+  });
+
+  out.querySelectorAll('select[data-h="status"]').forEach(function(sel){
+    sel.addEventListener('change', function(){
+      var row = sel.closest('.row');
+      sel.disabled = true;
+      google.script.run
+        .withSuccessHandler(function(d){ LEADS = d||[]; tell(); render(); })
+        .withFailureHandler(function(){ sel.disabled = false; })
+        .settStatus(row.dataset.ark, Number(row.dataset.rad), sel.value);
+    });
+  });
+
+  out.querySelectorAll('input[data-h="dato"]').forEach(function(inp){
+    inp.addEventListener('change', function(){
+      var row = inp.closest('.row');
+      if (!inp.value) return;
+      inp.disabled = true;
+      google.script.run
+        .withSuccessHandler(function(d){ LEADS = d||[]; tell(); render(); })
+        .withFailureHandler(function(){ inp.disabled = false; })
+        .settOppfolging(row.dataset.ark, Number(row.dataset.rad), inp.value);
+    });
+  });
+}
+
+function handling(btn){
+  var row = btn.closest('.row');
+  var ark = row.dataset.ark, rad = Number(row.dataset.rad), h = btn.dataset.h;
+  var opprinnelig = btn.textContent;
+
+  row.querySelectorAll('.act').forEach(function(a){ a.disabled = true; });
+  btn.textContent = 'Lagrer…';
+
+  var ok = function(data){ LEADS = data || []; tell(); render(); };
+  var feil = function(){
+    btn.textContent = 'Feilet — prøv igjen';
+    row.querySelectorAll('.act').forEach(function(a){ a.disabled = false; });
+    setTimeout(function(){ btn.textContent = opprinnelig; }, 2500);
+  };
+
+  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(feil);
+  if (h === 'purret')       r.markerPurret(ark, rad);
+  else if (h === 'besvart') r.markerBesvart(ark, rad);
+  else                      r.utsett(ark, rad, 3);
+}
+
+document.querySelectorAll('.chip').forEach(function(c){
+  c.addEventListener('click', function(){
+    document.querySelectorAll('.chip').forEach(function(x){
+      x.setAttribute('aria-pressed','false');
+    });
+    c.setAttribute('aria-pressed','true');
+    filter = c.dataset.f;
+    paneler();
+    render();
+  });
+});
+
+document.getElementById('sort').addEventListener('change', function(e){
+  sortering = e.target.value;
+  render();
+});
+
+document.getElementById('synk').addEventListener('click', function(){
+  var b = document.getElementById('synk');
+  b.disabled = true; b.textContent = 'Synker…';
+  google.script.run
+    .withSuccessHandler(function(d){
+      LEADS = d||[]; tell(); render();
+      b.disabled = false; b.textContent = 'Synk Gmail';
+    })
+    .withFailureHandler(function(){
+      b.disabled = false; b.textContent = 'Synk feilet';
+    })
+    .synkGmail();
+});
+
+var t;
+document.getElementById('q').addEventListener('input', function(e){
+  clearTimeout(t);
+  var v = e.target.value.toLowerCase().trim();
+  t = setTimeout(function(){ q = v; render(); }, 140);
+});
+
+function paneler(){
+  document.getElementById('p-finn').className  = 'finn panel' + (filter==='finn'?' vis':'');
+  document.getElementById('p-epost').className = 'finn panel' + (filter==='epost'?' vis':'');
+}
+paneler();
+
+(function(){
+  var m = document.getElementById('ep-mail');
+  var u = document.getElementById('ep-url');
+  var t = document.getElementById('ep-tone');
+  var b = document.getElementById('ep-go');
+  var msg = document.getElementById('ep-msg');
+
+  function si(tekst, type){
+    msg.textContent = tekst;
+    msg.className = 'finn-msg vis' + (type ? ' ' + type : '');
+  }
+
+  b.addEventListener('click', function(){
+    var mail = m.value.trim(), url = u.value.trim();
+    if (!mail){ si('Skriv inn e-postadressen først.', 'feil'); return; }
+
+    b.disabled = true; b.textContent = 'Skriver…';
+    si('Leser nettsiden og skriver mailen. Tar noen sekunder.');
+
+    google.script.run
+      .withSuccessHandler(function(r){
+        b.disabled = false; b.textContent = 'Lag utkast';
+        m.value = ''; u.value = '';
+        si('Utkast klart til ' + r.epost + (r.selskap ? ' hos ' + r.selskap : '') +
+           '. Emne: «' + r.emne + '». Ligger i Gmail under Utkast.', 'ok');
+        LEADS = r.leads || LEADS; tell(); render();
+      })
+      .withFailureHandler(function(e){
+        b.disabled = false; b.textContent = 'Lag utkast';
+        si(String(e && e.message ? e.message : e), 'feil');
+      })
+      .nyttEpostLead(mail, url, t.value);
+  });
+})();
+
+(function(){
+  var inp = document.getElementById('finn-url');
+  var btn = document.getElementById('finn-go');
+  var msg = document.getElementById('finn-msg');
+
+  function si(tekst, type){
+    msg.textContent = tekst;
+    msg.className = 'finn-msg vis' + (type ? ' ' + type : '');
+  }
+
+  function kjor(){
+    var url = inp.value.trim();
+    if (!url){ si('Lim inn en lenke først.', 'feil'); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Henter…';
+    si('Leser annonsen, skriver mailen og lagrer raden. Tar noen sekunder.');
+
+    google.script.run
+      .withSuccessHandler(function(r){
+        btn.disabled = false;
+        btn.textContent = 'Lag utkast';
+        inp.value = '';
+        si('Utkast klart til ' + (r.kontakt || r.epost) + ' hos ' + r.selskap +
+           (r.rolle ? ' (' + r.rolle + ')' : '') +
+           '. Ligger i Gmail under Utkast — les over og send.', 'ok');
+        LEADS = r.leads || LEADS;
+        tell(); render();
+      })
+      .withFailureHandler(function(e){
+        btn.disabled = false;
+        btn.textContent = 'Lag utkast';
+        si(String(e && e.message ? e.message : e), 'feil');
+      })
+      .nyttFinnLead(url);
+  }
+
+  btn.addEventListener('click', kjor);
+  inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') kjor(); });
+})();
+
+google.script.run
+  .withSuccessHandler(function(data){ LEADS = data || []; tell(); render(); })
+  .withFailureHandler(function(){
+    document.getElementById('out').innerHTML =
+      '<div class="empty">Fikk ikke kontakt med arket. Sjekk at fanene heter '+
+      'Kunder og Finn.no, og last siden på nytt.</div>';
+  })
+  .hentLeads();
+</script>
+</body>
+</html>
